@@ -15,6 +15,9 @@ require('neogit').setup {
 vim.keymap.set('n', '<leader>hg', '<cmd>Neogit<CR>', { desc = 'Open Neo[g]it' })
 
 require('codediff').setup {
+  -- Directory tree instead of a flat file list (toggle live with `i`).
+  explorer = { view_mode = 'tree' },
+  history = { view_mode = 'tree' },
   keymaps = {
     view = {
       -- AZERTY convention (matches bracketed.lua / gitsigns): < = next, > = previous.
