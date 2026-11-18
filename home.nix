@@ -239,5 +239,6 @@ in
     "cspell.json".source = outOfStore "cspell.json";
     ".claude/skills/titouan-write-demo-steps".source = outOfStore "claude/skills/titouan-write-demo-steps";
     ".claude/skills/titouan-analyze-feature".source = outOfStore "claude/skills/titouan-analyze-feature";
+    "Code/Inato/inato-marketplace/.claude/skills/tcr-write-ticket".source = outOfStore "claude/skills/tcr-write-ticket";
   };
 }
