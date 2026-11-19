@@ -35,6 +35,18 @@ in
     gh
     herdr
     yazi
+    aria2
+    # reMarkable cloud CLI. 0.0.35 fixes every write failing with 400 "invalid root schema"
+    # (ddvk/rmapi#75). shortcut: drop this override once the pinned nixpkgs has >= 0.0.35
+    (rmapi.overrideAttrs (_: rec {
+      version = "0.0.35";
+      src = fetchFromGitHub {
+        owner = "ddvk";
+        repo = "rmapi";
+        rev = "v${version}";
+        hash = "sha256-mRJH0fQ8e4igR7IwcJdvUhrZDXvpTt/Dac7Pc9p7ITw=";
+      };
+    }))
     nerd-fonts.jetbrains-mono
 
     # nightly (0.13.0-dev) from the overlay flake input: native multicursor
@@ -109,6 +121,15 @@ in
       config-version = 2;
       persistent-workspaces = [ ];
       on-focused-monitor-changed = [ "move-mouse monitor-lazy-center" ];
+      # "main" = the macOS main display (the external screen when plugged in)
+      workspace-to-monitor-force-assignment = builtins.listToAttrs (
+        map (n: { name = toString n; value = "main"; }) (lib.range 1 10)
+      );
+      gaps = {
+        inner.horizontal = 8;
+        inner.vertical = 8;
+        outer = { left = 8; right = 8; top = 8; bottom = 8; };
+      };
       mode.main.binding =
         let
           # key "0" -> workspace 10, like i3
@@ -138,7 +159,19 @@ in
           alt-tab = "workspace-back-and-forth";
           alt-shift-c = "reload-config";
           alt-r = "mode resize";
+          alt-g = "mode service";
         };
+      # one-shot actions, like a tmux prefix: alt-g then a key, back to main
+      mode.service.binding = {
+        esc = "mode main";
+        r = [ "flatten-workspace-tree" "mode main" ]; # reset layout
+        f = [ "layout floating tiling" "mode main" ];
+        backspace = [ "close-all-windows-but-current" "mode main" ];
+        h = [ "join-with left" "mode main" ];
+        j = [ "join-with down" "mode main" ];
+        k = [ "join-with up" "mode main" ];
+        l = [ "join-with right" "mode main" ];
+      };
       mode.resize.binding = {
         h = "resize width -50";
         j = "resize height +50";
@@ -148,18 +181,39 @@ in
         esc = "mode main";
       };
       on-window-detected = [
-        { "if".app-id = "company.thebrowser.Browser"; run = "move-node-to-workspace 1"; }
+        { "if".app-id = "company.thebrowser.dia"; run = "move-node-to-workspace 1"; }
         { "if".app-id = "com.google.Chrome"; run = "move-node-to-workspace 1"; }
         { "if".app-id = "com.tinyspeck.slackmacgap"; run = "move-node-to-workspace 3"; }
         { "if".app-id = "notion.id"; run = "move-node-to-workspace 4"; }
         { "if".app-id = "us.zoom.xos"; run = "move-node-to-workspace 5"; }
+        { "if".app-id = "com.apple.mail"; run = "move-node-to-workspace 6"; }
+        { "if".app-id = "com.apple.iCal"; run = "move-node-to-workspace 6"; }
+        { "if".app-id = "com.todoist.mac.Todoist"; run = "move-node-to-workspace 6"; }
+        # AeroSpace guesses Tuple's windows are dialogs and floats them
+        { "if".app-id = "app.tuple.app"; run = "layout tiling"; }
       ];
     };
   };
 
+  # weekly launchd job: drop generations older than 7 days, then gc the store
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 7d";
+  };
+  launchd.agents.nix-gc.config = {
+    # home-manager passes `options` as one argv on darwin, which nix rejects
+    ProgramArguments = lib.mkForce [ "${pkgs.nix}/bin/nix-collect-garbage" "--delete-older-than" "7d" ];
+    StandardOutPath = "/tmp/nix-gc.log";
+    StandardErrorPath = "/tmp/nix-gc.log";
+  };
+
   programs.starship.enable = true;
   programs.fzf.enable = true;
-  programs.autojump.enable = true;
+  programs.zoxide = {
+    enable = true;
+    options = [ "--cmd j" ];
+  };
 
   programs.zsh = {
     enable = true;
@@ -221,6 +275,9 @@ in
         bindkey '^[[F' end-of-line
         bindkey '^[[3~' delete-char
 
+        # --no-use: keep nix's node on PATH until `nvm use` is run explicitly
+        export NVM_DIR="$HOME/.nvm"
+        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" --no-use
 
       ''
     ];
@@ -241,5 +298,12 @@ in
     "Code/Inato/inato-marketplace/.claude/skills/tcr-demo-steps".source = outOfStore "claude/skills/tcr-demo-steps";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-write-ticket".source = outOfStore "claude/skills/tcr-write-ticket";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-herdr-dev-servers".source = outOfStore "claude/skills/tcr-herdr-dev-servers";
+    # only nvm.sh: inato-marketplace's tools/setup checks for it; ~/.nvm stays writable for nvm installs
+    ".nvm/nvm.sh".source = "${pkgs.fetchFromGitHub {
+      owner = "nvm-sh";
+      repo = "nvm";
+      rev = "v0.40.4";
+      hash = "sha256-k2HCcdJYlWn1V3muNrUcXuT8WjvsnE/PO12Pr7R5Ffo=";
+    }}/nvm.sh";
   };
 }
