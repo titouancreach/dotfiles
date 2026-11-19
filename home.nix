@@ -237,8 +237,9 @@ in
 
   home.file = {
     "cspell.json".source = outOfStore "cspell.json";
-    ".claude/skills/titouan-write-demo-steps".source = outOfStore "claude/skills/titouan-write-demo-steps";
-    ".claude/skills/titouan-analyze-feature".source = outOfStore "claude/skills/titouan-analyze-feature";
+    "Code/Inato/inato-marketplace/.claude/skills/tcr-db-connections".source = outOfStore "claude/skills/tcr-db-connections";
+    "Code/Inato/inato-marketplace/.claude/skills/tcr-demo-steps".source = outOfStore "claude/skills/tcr-demo-steps";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-write-ticket".source = outOfStore "claude/skills/tcr-write-ticket";
+    "Code/Inato/inato-marketplace/.claude/skills/tcr-herdr-dev-servers".source = outOfStore "claude/skills/tcr-herdr-dev-servers";
   };
 }

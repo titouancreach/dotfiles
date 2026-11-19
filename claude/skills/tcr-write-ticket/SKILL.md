@@ -61,9 +61,11 @@ Option A — <who>, <where>
 
 Rules:
 - A behaviour is observable and checkable: a route, a label in quotes, a state name in `code`. No "improve", no "handle".
+- Write every behaviour so it can be demoed on staging: each one becomes a scenario in `# Demo` (tcr-demo-steps). If a behaviour can only be checked in demo or prod, say so in the behaviour ("check in demo").
 - Write what is out of scope in a `Scope` list when a nearby feature could be assumed (e.g. "Only Selected → Rejected").
 - Domain rules go in their own group, phrased as allowed / refused.
 - Side effects (emails, assessments, delivery performance) are always stated, even when the answer is "none".
+- Name domain rules after the user story ("selected outside of Inato"), not the technical condition ("without enrollment plan").
 
 ## Annotated screenshots
 
