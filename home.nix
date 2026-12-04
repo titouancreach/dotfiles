@@ -1,4 +1,4 @@
-{ config, lib, pkgs, neovim-nightly-overlay, nodejs, ... }:
+{ config, lib, pkgs, neovim-nightly-overlay, ... }:
 
 let
   dotfiles = "${config.home.homeDirectory}/Code/dotfiles";
@@ -31,7 +31,8 @@ in
     btop
     eza
     jq
-    nodejs
+    nodejs_26 # = .nvmrc of inato-marketplace
+    fnm
     gh
     herdr
     yazi
@@ -70,10 +71,14 @@ in
     markdownlint-cli
   ];
 
+  home.sessionPath = [ "$HOME/Library/pnpm" ];
+
   home.sessionVariables = {
     EDITOR = "k";
     VISUAL = "k";
     NODE_OPTIONS = "--max_old_space_size=8192";
+    # standalone pnpm from inato-marketplace tools/setup (get.pnpm.io)
+    PNPM_HOME = "$HOME/Library/pnpm";
     # vim-herdr-navigation : TUI non-vim à qui laisser ctrl+hjkl au lieu de bouger
     # le focus de pane (regex ancrée sur le nom de process en minuscules).
     # fzf s'en sert pour ctrl+j/ctrl+k (item suivant/précédent).
@@ -275,9 +280,8 @@ in
         bindkey '^[[F' end-of-line
         bindkey '^[[3~' delete-char
 
-        # --no-use: keep nix's node on PATH until `nvm use` is run explicitly
-        export NVM_DIR="$HOME/.nvm"
-        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh" --no-use
+        # fnm switches node on cd into a dir with .nvmrc; with no fnm default, nix's node stays the fallback
+        eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"
 
       ''
     ];
@@ -298,12 +302,5 @@ in
     "Code/Inato/inato-marketplace/.claude/skills/tcr-demo-steps".source = outOfStore "claude/skills/tcr-demo-steps";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-write-ticket".source = outOfStore "claude/skills/tcr-write-ticket";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-herdr-dev-servers".source = outOfStore "claude/skills/tcr-herdr-dev-servers";
-    # only nvm.sh: inato-marketplace's tools/setup checks for it; ~/.nvm stays writable for nvm installs
-    ".nvm/nvm.sh".source = "${pkgs.fetchFromGitHub {
-      owner = "nvm-sh";
-      repo = "nvm";
-      rev = "v0.40.4";
-      hash = "sha256-k2HCcdJYlWn1V3muNrUcXuT8WjvsnE/PO12Pr7R5Ffo=";
-    }}/nvm.sh";
   };
 }
