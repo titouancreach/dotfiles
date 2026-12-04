@@ -127,9 +127,13 @@ in
       persistent-workspaces = [ ];
       on-focused-monitor-changed = [ "move-mouse monitor-lazy-center" ];
       # "main" = the macOS main display (the external screen when plugged in)
+      # Workspaces 1 (browser) and 4 (Notion) go on the Paris office Dell when plugged in, else main
       workspace-to-monitor-force-assignment = builtins.listToAttrs (
         map (n: { name = toString n; value = "main"; }) (lib.range 1 10)
-      );
+      ) // {
+        "1" = [ "DELL U2518D" "main" ];
+        "4" = [ "DELL U2518D" "main" ];
+      };
       gaps = {
         inner.horizontal = 8;
         inner.vertical = 8;
@@ -194,6 +198,8 @@ in
         { "if".app-id = "com.apple.mail"; run = "move-node-to-workspace 6"; }
         { "if".app-id = "com.apple.iCal"; run = "move-node-to-workspace 6"; }
         { "if".app-id = "com.todoist.mac.Todoist"; run = "move-node-to-workspace 6"; }
+        # Tuple's "share part of screen" picker has an empty title: keep it floating
+        { "if".app-id = "app.tuple.app"; "if".window-title-regex-substring = "^$"; run = "layout floating"; }
         # AeroSpace guesses Tuple's windows are dialogs and floats them
         { "if".app-id = "app.tuple.app"; run = "layout tiling"; }
       ];
