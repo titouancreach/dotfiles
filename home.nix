@@ -294,6 +294,8 @@ in
   };
 
   xdg.configFile = {
+    # plain `home-manager switch` looks for ~/.config/home-manager/flake.nix
+    "home-manager".source = config.lib.file.mkOutOfStoreSymlink dotfiles;
     "nvim".source = outOfStore "nvim-kickstart";
     "nvim-kickstart".source = outOfStore "nvim-kickstart";
     # whole dir linked: custom-shader path is relative to the config file
@@ -304,6 +306,8 @@ in
 
   home.file = {
     "cspell.json".source = outOfStore "cspell.json";
+    # Bark.app (DMG from barkbrowser.com) bundles its CLI but leaves it off PATH; the bark MCP server runs `bark mcp`
+    ".local/bin/bark".source = config.lib.file.mkOutOfStoreSymlink "/Applications/Bark.app/Contents/Resources/bark";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-db-connections".source = outOfStore "claude/skills/tcr-db-connections";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-demo-steps".source = outOfStore "claude/skills/tcr-demo-steps";
     "Code/Inato/inato-marketplace/.claude/skills/tcr-write-ticket".source = outOfStore "claude/skills/tcr-write-ticket";
