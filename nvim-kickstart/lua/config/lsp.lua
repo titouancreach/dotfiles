@@ -136,18 +136,31 @@ vim.lsp.config('oxlint', {
 })
 vim.lsp.enable 'oxlint'
 
--- TypeScript 7 (native, Go-based) language server.
+-- TypeScript 7 (native) language server.
 -- Prefer the workspace-pinned binary so the editor uses the exact TS
--- version the repo/CI pins. Probe `tsgo` (@typescript/native-preview)
+-- version the repo/CI pins. Probe `tsrs` (Rust port, inato-marketplace)
+-- first, then `tsgo` (@typescript/native-preview)
 -- BEFORE `tsc`: while a repo is on TS 6 + native-preview, its .bin/tsc
 -- is the old JS compiler with no --lsp mode. On stable TS 7 the native
 -- binary ships as `tsc` and the fallback picks it up.
+--
+-- lspconfig's root_dir only attaches when it finds a `tsc`/`tsgo` binary, so
+-- workspaces that ship `tsrs` need their own check first.
+local lspconfig_tsc_root_dir = vim.lsp.config.tsc.root_dir
 vim.lsp.config('tsc', {
+  root_dir = function(bufnr, on_dir)
+    local root = vim.fs.root(bufnr, 'pnpm-lock.yaml')
+    if root and vim.fn.executable(root .. '/node_modules/.bin/tsrs') == 1 then
+      on_dir(root)
+    else
+      lspconfig_tsc_root_dir(bufnr, on_dir)
+    end
+  end,
   cmd = function(dispatchers, config)
     local start = (config and config.root_dir) or vim.fn.getcwd()
     local ws_root = vim.fs.root(start, { 'pnpm-workspace.yaml', 'package.json', '.git' }) or start
     local cmd = vim
-      .iter({ 'tsgo', 'tsc' })
+      .iter({ 'tsrs', 'tsgo', 'tsc' })
       :map(function(bin)
         return ws_root .. '/node_modules/.bin/' .. bin
       end)
